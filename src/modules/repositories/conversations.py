@@ -15,6 +15,7 @@ class Conversation:
     direct_user_a: int | None = None      # chỉ có khi type == "direct"
     direct_user_b: int | None = None
     name: str | None = None               # chỉ có khi type == "group" (channels.channel_name)
+    member_count: int | None = None       # chỉ có khi type == "group": COUNT(*) trên channel_members (get, get_many)
 
     @property
     def is_direct(self) -> bool:
@@ -63,7 +64,7 @@ class ConversationRepository(ABC):
         """Mục đích  : Lấy thông tin một hội thoại (loại, cặp người nếu direct, tên nếu group).
         -> Chức năng: Kiểm tra quyền truy cập mọi API theo {conversation_id} (ConversationService.get_for_member).
 
-        trả None nếu không có (không raise). Với group, `name` đã được điền.
+        trả None nếu không có (không raise). Với group, `name` và `member_count` đã được điền.
         """
 
     @abstractmethod
@@ -72,6 +73,7 @@ class ConversationRepository(ABC):
         -> Chức năng: Lấy tên/loại cho các hội thoại trong một trang danh sách (ConversationService.list_for_user).
 
         MỘT lần truy vấn. Id không tồn tại thì vắng mặt trong kết quả.
+        Với group, `member_count` là số thành viên (COUNT + GROUP BY trong cùng truy vấn).
         """
 
     @abstractmethod

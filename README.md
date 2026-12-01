@@ -99,7 +99,7 @@ Contents:
 | `server.py` | Entry point. Loads `.env`, adds `src/` to the import path, builds the Flask app and starts Flask-SocketIO on port 5000. |
 | `requirements.txt` | Python dependencies. |
 | `docker-compose.yml` | MySQL (3306), Cassandra (9042) and a one-shot container that loads the Cassandra schema. |
-| `.env.example` | Template for `.env` (database connection settings). |
+| `.env.example` | Template for `.env` (database connection settings and debug switches). |
 | `LICENSE` | MIT license. |
 
 **Backend (`src/`)**
@@ -277,7 +277,13 @@ The MySQL container must be running for Workbench to connect.
    CASSANDRA_CONTACT_POINTS=127.0.0.1
    CASSANDRA_PORT=9042
    CASSANDRA_KEYSPACE=chat_app
+
+   # Debug output in the terminal: 1 = on, 0 = off
+   HTTP_DEBUG=0
+   SOCKET_DEBUG=0
    ```
+
+   The two debug switches are explained in step 4.
 
 2. **Create a virtual environment and install the dependencies:**
 
@@ -308,13 +314,24 @@ The MySQL container must be running for Workbench to connect.
    python -m server
    ```
 
-   The server listens on `0.0.0.0:5000` and prints each request and response
-   in the terminal. Stop it with `Ctrl+C`.
+   The server listens on `0.0.0.0:5000`. Stop it with `Ctrl+C`.
 
    The server connects to Cassandra when it starts. **It will not start if
    Cassandra is not up yet.** If startup fails with a Cassandra connection
    error, wait until `docker compose ps -a` shows Cassandra as healthy and try
    again.
+
+4. **Optional: debug output.** Two switches in `.env` print what the server
+   is doing in the terminal. Set a switch to `1` (or `true`, `yes`, `on`) to
+   turn it on, and to `0` or remove it to turn it off. **Restart the server**
+   after changing them, because `.env` is only read at startup.
+
+   | Switch | What the terminal shows when it is on |
+   | --- | --- |
+   | `HTTP_DEBUG` | One line for each HTTP request and one for its response, for example `Request: POST /api/auth/login` and `Response: POST /api/auth/login -> 200`. This covers the API, the pages and the static files, but not the socket.io traffic. |
+   | `SOCKET_DEBUG` | Socket.IO activity from the python-socketio logger: each event received from a browser (`received event "send_message" from <sid> [/]`), each event the server sends and the room it goes to (`emitting event "receive_notification" to user:5 [/]`), each room a socket joins (`<sid> is entering room user:5 [/]`) and each disconnect. The event data (payload) is not printed. |
+
+   Both switches are off when they are missing from `.env`.
 
 ---
 

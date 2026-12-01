@@ -49,7 +49,8 @@ class ConversationSummary:
     display_name: str                   
     conversation_img_url: str | None    
     last_message: LastMessagePreview | None
-    unread_count: int                   
+    unread_count: int
+    member_count: int | None = None     # chỉ có với group: số thành viên (COUNT trong get_many); None với direct
 
 
 class ConversationService:
@@ -209,6 +210,7 @@ class ConversationService:
                     conversation_img_url=avatar,
                     last_message=preview,
                     unread_count=self._unread(actor_id, ref_by_id[cid], p),
+                    member_count=None if conv.is_direct else conv.member_count,
                 )
             )
         return items

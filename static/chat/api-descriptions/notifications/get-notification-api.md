@@ -108,7 +108,8 @@ The body is an array, newest notification first. It is `[]` if there are no noti
         "avatar_url": null
       },
       "conversation_id": 4,
-      "group_name": "Project Team"
+      "group_name": "Project Team",
+      "member_count": 4
     }
   }
 ]
@@ -132,7 +133,7 @@ These fields are the same for every type.
 |---------------------|---------|------------------|
 | `friend_request` | Someone sent the logged-in user a friend request | `actor`, `request_id` |
 | `friend_accepted` | Someone accepted the logged-in user's friend request | `actor` |
-| `group_added` | The logged-in user was added to a group | `actor`, `conversation_id`, `group_name` |
+| `group_added` | The logged-in user was added to a group | `actor`, `conversation_id`, `group_name`, `member_count` |
 
 | `payload` field | Type | Description |
 |-----------------|------|-------------|
@@ -144,6 +145,7 @@ These fields are the same for every type.
 | `request_id` | integer | Only for `friend_request`. ID required by the Accept Friend Request endpoint |
 | `conversation_id` | integer | Only for `group_added`. ID of the group conversation |
 | `group_name` | string | Only for `group_added`. Name of the group |
+| `member_count` | integer | Only for `group_added`. Number of members of the group now, counted when the notification is read (the real-time push counts it when it is sent) |
 
 The client should ignore a `notification_type` it does not know, so new types can be added later without breaking it.
 

@@ -227,7 +227,8 @@ createGroupButton.addEventListener('click', async () => {
 
         groupModal.hidden = true;
         showToast('Group created');
-        // 201: { conversation_id, conversation_type, receiver_id, receiver_display_name, conversation_img_url }
+        // 201: { conversation_id, conversation_type, receiver_id, receiver_display_name, conversation_img_url,
+        //        member_count }
         // Draw the new group's row from the response (no list fetch). The members get it
         // through their 'group_added' notification.
         addConversationItem({
@@ -236,6 +237,7 @@ createGroupButton.addEventListener('click', async () => {
             receiver_id: null,
             display_name: body.receiver_display_name || groupName,
             conversation_img_url: body.conversation_img_url,
+            member_count: body.member_count,
             latest_message: null,
             unread_count: 0
         });

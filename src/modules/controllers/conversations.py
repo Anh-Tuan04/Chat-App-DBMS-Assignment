@@ -44,6 +44,7 @@ def _serialize_summary(summary: ConversationSummary) -> dict[str, Any]:
             else None
         ),
         "unread_count": summary.unread_count,
+        "member_count": summary.member_count,
     }
 
 
@@ -58,6 +59,7 @@ def _serialize_created(
         "receiver_id": receiver_id,
         "receiver_display_name": receiver_display_name,
         "conversation_img_url": None,
+        "member_count": conversation.member_count,
     }
 
 

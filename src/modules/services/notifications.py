@@ -230,6 +230,8 @@ class NotificationService:
                         },
                         "conversation_id": conversation.conversation_id,
                         "group_name": conversation.name or "",
+                        # Lets the client draw the group's sidebar row with its member count
+                        "member_count": conversation.member_count,
                     }
                 else:
                     continue
