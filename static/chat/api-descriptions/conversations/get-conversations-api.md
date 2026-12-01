@@ -63,7 +63,8 @@ The array is sorted by most recent activity: conversations are ordered by `lates
       "content": "See you tomorrow!",
       "created_at": "2026-11-16T14:20:00Z"
     },
-    "unread_count": 3
+    "unread_count": 3,
+    "member_count": null
   },
   {
     "conversation_id": 2,
@@ -72,7 +73,8 @@ The array is sorted by most recent activity: conversations are ordered by `lates
     "display_name": "Project Team",
     "conversation_img_url": null,
     "latest_message": null,
-    "unread_count": 0
+    "unread_count": 0,
+    "member_count": 4
   }
 ]
 ```
@@ -86,6 +88,7 @@ The array is sorted by most recent activity: conversations are ordered by `lates
 | `conversation_img_url` | string \| null | Other user's avatar URL for `direct`. Channel image URL for `group`. `null` if not set |
 | `latest_message` | object \| null | Most recent message in the conversation. `null` if the conversation has no messages yet (for example a new group) |
 | `unread_count` | integer \| null | Number of messages in the conversation that the logged-in user has not read yet, not counting messages the user sent. |
+| `member_count` | integer \| null | Number of members of a `group`, the logged-in user included. Counted by the server when the list is loaded. `null` for `direct`. The chat page shows it next to the group name ("4 members") |
  
 **`latest_message` fields**
  

@@ -58,7 +58,8 @@ def emit_notification(receiver_id: int, payload: dict):
                         "avatar_url": null
                     },
                     "conversation_id": 4,
-                    "group_name": "Project Team"
+                    "group_name": "Project Team",
+                    "member_count": 4
                 }
             }
             ```

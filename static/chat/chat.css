@@ -412,6 +412,15 @@ img { display: block; }
   background: var(--color-border-strong);
 }
 
+/* "3 members" next to the name of an open group */
+.conversation-member-count {
+  flex-shrink: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--color-text-subtle);
+  white-space: nowrap;
+}
+
 .topbar-right {
   display: flex;
   align-items: center;

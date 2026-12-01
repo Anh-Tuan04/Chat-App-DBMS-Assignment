@@ -71,7 +71,8 @@ The body has the same shape as one item of Get Conversation List, so the client 
   "conversation_type": "group",
   "receiver_id": null,
   "receiver_display_name": "Project Team",
-  "conversation_img_url": null
+  "conversation_img_url": null,
+  "member_count": 4
 }
 ```
 
@@ -82,6 +83,7 @@ The body has the same shape as one item of Get Conversation List, so the client 
 | `receiver_id` | null | Always `null` for a group |
 | `receiver_display_name` | string | Group name |
 | `conversation_img_url` | string \| null | Group image URL. `null` for a new group |
+| `member_count` | integer | Number of members of the new group: the creator plus everyone in `member_ids` (so `1 + member_ids.length`) |
 
 #### Error Responses
 

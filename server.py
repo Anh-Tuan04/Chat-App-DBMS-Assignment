@@ -39,6 +39,11 @@ from src.modules.real_time_socket.emitters.notifications import emit_notificatio
 from src.modules.services.container import init_app_services
 
 
+def env_flag(name: str) -> bool:
+    """True when the .env variable is 1 / true / yes / on (any case). Missing = off."""
+    return os.getenv(name, "").strip().lower() in {"1", "true", "yes", "on"}
+
+
 def create_app(config: dict | None = None) -> Flask:
     app = Flask(
         __name__,
@@ -46,25 +51,31 @@ def create_app(config: dict | None = None) -> Flask:
         static_url_path='/static',
         # template_folder=str(TEMPLATES_DIR)
     )
-    @app.before_request
-    def print_request():
-        print(f"Request: {request.method} {request.path}", flush=True)
-
-
-    @app.after_request
-    def print_response(response):
-        print(
-            f"Response: {request.method} {request.path} -> {response.status_code}",
-            flush=True,
-        )
-        return response
 
     # new key every startup to force new login, unreliable
-    app.config["SECRET_KEY"] = os.urandom(32) 
+    app.config["SECRET_KEY"] = os.urandom(32)
     app.config["SESSION_COOKIE_HTTPONLY"] = True
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+    # Debug switches from .env (see README, "Debug output")
+    app.config["HTTP_DEBUG"] = env_flag("HTTP_DEBUG")
+    app.config["SOCKET_DEBUG"] = env_flag("SOCKET_DEBUG")
     if config:
         app.config.update(config)
+
+    # HTTP_DEBUG: print every HTTP request and its status code.
+    # Socket.IO polling (/socket.io/...) is handled before Flask, so it is not printed here.
+    if app.config["HTTP_DEBUG"]:
+        @app.before_request
+        def print_request():
+            print(f"Request: {request.method} {request.path}", flush=True)
+
+        @app.after_request
+        def print_response(response):
+            print(
+                f"Response: {request.method} {request.path} -> {response.status_code}",
+                flush=True,
+            )
+            return response
 
     app.session_interface = SkippableSessionInterface()
     services = init_app_services(app)

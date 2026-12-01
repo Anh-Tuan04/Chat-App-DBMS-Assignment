@@ -15,7 +15,8 @@ import {
   addConversationItem,
   setActiveConversationItem,
   clearConversationUnread,
-  getConversationName
+  getConversationName,
+  getConversationMemberCount
 } from '../conversation.js';
 import { showError } from '../error.js';
 
@@ -163,6 +164,25 @@ document.addEventListener('visibilitychange', () => {
     markOpenConversationRead();
 });
 
+/*
+HTML Skeleton Reference (chat header, already in templates/chat.html; only text and `hidden` change):
+<div class="topbar-left">
+  <span class="server-name" id="conversation-name">Project Team</span>
+  <div class="topbar-divider"></div>
+  <span class="conversation-member-count" id="conversation-member-count">3 members</span>   <!-- hidden for a direct chat -->
+</div>
+*/
+// Title of the open chat. memberCount: number of members of a group, null for a direct chat.
+const setChatHeader = ({ name, memberCount = null }) => {
+    document.getElementById('conversation-name').textContent = name;
+    const memberCountElement = document.getElementById('conversation-member-count');
+    const hasCount = Number.isInteger(memberCount) && memberCount > 0;
+    memberCountElement.hidden = !hasCount;
+    memberCountElement.textContent = hasCount
+        ? memberCount + (memberCount === 1 ? ' member' : ' members')
+        : '';
+};
+
 // Opens a conversation of the sidebar: new stream, highlight, mark read, load the first page.
 // conversationItem: a `.conversation-item` element of #conversation-list
 export const openConversation = async (conversationItem) => {
@@ -203,7 +223,10 @@ export const openConversation = async (conversationItem) => {
         // 4. Mark as read up to the newest message now on screen (after rendering, not before)
         scheduleMarkRead(0);
 
-        document.getElementById('conversation-name').textContent = getConversationName(conversationItem);
+        setChatHeader({
+            name: getConversationName(conversationItem),
+            memberCount: getConversationMemberCount(conversationItem)
+        });
         document.getElementById('chat-input').focus();
     } catch (error) {
         showError('Failed to load messages');
@@ -225,9 +248,8 @@ export const openChatWithUser = ({ userId, name }) => {
     resetOlderMessages();
     setActiveConversationItem(null);
 
-    const conversationName = document.getElementById('conversation-name');
-    conversationName.textContent = name;
-    conversationName.dataset.receiverId = String(userId);
+    setChatHeader({ name });   // a new direct chat: no member count
+    document.getElementById('conversation-name').dataset.receiverId = String(userId);
     document.getElementById('chat-input').focus();
     return false;
 };

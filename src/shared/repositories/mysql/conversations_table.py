@@ -29,6 +29,12 @@ def _to_conversation(row: dict[str, Any]) -> Conversation:
             int(row["direct_user_b"]) if row["direct_user_b"] is not None else None
         ),
         name=row.get("channel_name"),
+        # Only get/get_many select member_count, and only a group has rows in channel_members
+        member_count=(
+            int(row["member_count"])
+            if row["conversation_type"] == "group" and row.get("member_count") is not None
+            else None
+        ),
     )
 
 
@@ -60,13 +66,18 @@ class MySQLConversationRepo:
             conn.close()
 
     def get(self, conversation_id: int) -> Conversation | None:
+        # member_count: number of rows in channel_members. A direct conversation has none,
+        # so its COUNT is 0 (LEFT JOIN keeps the row) and _to_conversation maps it to None.
         sql = """
             SELECT c.conversation_id, c.conversation_type,
-                   c.direct_user_a, c.direct_user_b, ch.channel_name
+                   c.direct_user_a, c.direct_user_b, ch.channel_name,
+                   COUNT(cm.user_id) AS member_count
             FROM conversations c
-            LEFT JOIN channels ch ON ch.conversation_id = c.conversation_id
+            LEFT JOIN channels ch        ON ch.conversation_id = c.conversation_id
+            LEFT JOIN channel_members cm ON cm.conversation_id = c.conversation_id
             WHERE c.conversation_id = %s
-            LIMIT 1
+            GROUP BY c.conversation_id, c.conversation_type,
+                     c.direct_user_a, c.direct_user_b, ch.channel_name
         """
         try:
             with self._connection() as conn:
@@ -82,12 +93,18 @@ class MySQLConversationRepo:
         if not ids:
             return {}
         placeholders = ", ".join(["%s"] * len(ids))
+        # Same as get(), for a whole page of the conversation list (GET /api/conversations):
+        # one row per conversation, member_count counted per group by GROUP BY.
         sql = f"""
             SELECT c.conversation_id, c.conversation_type,
-                   c.direct_user_a, c.direct_user_b, ch.channel_name
+                   c.direct_user_a, c.direct_user_b, ch.channel_name,
+                   COUNT(cm.user_id) AS member_count
             FROM conversations c
-            LEFT JOIN channels ch ON ch.conversation_id = c.conversation_id
+            LEFT JOIN channels ch        ON ch.conversation_id = c.conversation_id
+            LEFT JOIN channel_members cm ON cm.conversation_id = c.conversation_id
             WHERE c.conversation_id IN ({placeholders})
+            GROUP BY c.conversation_id, c.conversation_type,
+                     c.direct_user_a, c.direct_user_b, ch.channel_name
         """
         try:
             with self._connection() as conn:
@@ -176,6 +193,8 @@ class MySQLConversationRepo:
                 conversation_id=conversation_id,
                 type="group",
                 name=name,
+                # The transaction above inserted exactly these rows: the owner + `members`
+                member_count=1 + len(members),
             )
         except pymysql.err.IntegrityError as exc:
             if exc.args and exc.args[0] == 1452:

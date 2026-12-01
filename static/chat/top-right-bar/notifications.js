@@ -364,6 +364,7 @@ realTimeSocket.on('receive_notification', (item) => {
       receiver_id: null,
       display_name: item.payload.group_name || 'Group',
       conversation_img_url: null,
+      member_count: item.payload.member_count,
       latest_message: null,
       unread_count: 0
     });

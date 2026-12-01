@@ -12,7 +12,8 @@ def build_conversation_views(conversation, member_ids, profiles) -> dict:
             "conversation_type": "direct" | "group",
             "receiver_id": 7,                 # the OTHER person of a direct chat, null for a group
             "display_name": "Jane Doe",       # the other person's name, or the group name
-            "conversation_img_url": null      # the other person's avatar, null for a group
+            "conversation_img_url": null,     # the other person's avatar, null for a group
+            "member_count": 3                 # number of group members, null for a direct chat
         }
 
     Args:
@@ -33,6 +34,7 @@ def build_conversation_views(conversation, member_ids, profiles) -> dict:
                 'receiver_id': other_id,
                 'display_name': other.get('display_name') or f'User {other_id}',
                 'conversation_img_url': other.get('avatar_url'),
+                'member_count': None,
             }
         else:
             views[member_id] = {
@@ -41,6 +43,8 @@ def build_conversation_views(conversation, member_ids, profiles) -> dict:
                 'receiver_id': None,
                 'display_name': conversation.name or 'Group',
                 'conversation_img_url': None,
+                # Counted by ConversationRepository.get (COUNT on channel_members)
+                'member_count': conversation.member_count,
             }
     return views
 

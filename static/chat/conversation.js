@@ -5,7 +5,8 @@ import { showError } from "./error.js"
    chat-area/messages-actions.js, which imports from this file (never the other way round). */
 
 /*
-<div class="conversation-item [is-active]" data-conversation-id="c1">
+<div class="conversation-item [is-active]" data-conversation-id="c1" [data-receiver-id="7"] [data-member-count="3"]>
+  <!-- data-receiver-id: direct chat only (the other person). data-member-count: group only (shown in the chat header) -->
 
   <div class="conversation-avatar-wrap">
     <!-- one of these three, depending on the conversation -->
@@ -121,7 +122,8 @@ let createConversationBody = ({name, time, preview}) => {
 
 /*
 HTML Skeleton Reference:
-<div class="conversation-item [is-active]" data-conversation-id="c1">
+<div class="conversation-item [is-active]" data-conversation-id="c1"
+     [data-receiver-id="7"] [data-member-count="3"]>
   <div class="conversation-avatar-wrap">...</div>
   <div class="conversation-body">...</div>
 </div>
@@ -136,7 +138,8 @@ export function createConversationItem({
     name,
     time,
     preview,
-    receiverId
+    receiverId,
+    memberCount
 }) {
     if (!id || !name) {
         showError('Missing required conversation properties: id and name are required.');
@@ -151,6 +154,10 @@ export function createConversationItem({
     // The other person of a direct conversation (null for a group). Used to find the row by user.
     if (receiverId !== undefined && receiverId !== null) {
         conversationItem.dataset.receiverId = String(receiverId);
+    }
+    // Number of members of a group (member_count from the server). Shown in the chat header.
+    if (isGroup && Number.isInteger(memberCount) && memberCount > 0) {
+        conversationItem.dataset.memberCount = String(memberCount);
     }
 
     const conversationAvatarWrap = createConversationAvatarWrap({avatarUrl, initials, isGroup, status, unreadCount});
@@ -211,6 +218,7 @@ const toConversationItemInput = (conversation) => ({
     initials: initials(conversation.display_name),
     isGroup: conversation.conversation_type === 'group',
     receiverId: conversation.receiver_id,
+    memberCount: conversation.member_count,   // null for a direct chat, or when the payload has none
     unreadCount: Number(conversation.unread_count) || 0,
     name: conversation.display_name,
     time: formatConversationTime(conversation.latest_message?.created_at),
@@ -225,7 +233,8 @@ const findConversationItem = (conversationId) =>
 
 // Adds ONE row at the top of the list, without fetching the list again.
 // conversation: { conversation_id, conversation_type, receiver_id, display_name,
-//                 conversation_img_url, [latest_message: { content, created_at }], [unread_count] }
+//                 conversation_img_url, [latest_message: { content, created_at }], [unread_count],
+//                 [member_count] }
 // (same shape as GET /api/conversations; socket payloads carry it as `conversation`)
 // Returns the row. If the row exists already, nothing is added and that row is returned.
 export function addConversationItem(conversation) {
@@ -355,3 +364,7 @@ export const clearConversationUnread = (conversationId) => {
 // Name shown in a row (used as the chat title)
 export const getConversationName = (item) =>
     item.querySelector('.conversation-name').textContent;
+
+// Number of members of a group row (used in the chat header), or null for a direct chat
+export const getConversationMemberCount = (item) =>
+    item.dataset.memberCount ? Number(item.dataset.memberCount) : null;
